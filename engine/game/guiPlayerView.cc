@@ -120,6 +120,7 @@ void GuiPlayerView::onMouseDown( const GuiEvent &event )
    mMouseState = Rotating;
    mLastMousePoint = event.mousePoint;
    mouseLock();
+   Con::executef(this, 1, "onMouseDown");
 }
 
 
@@ -128,6 +129,7 @@ void GuiPlayerView::onMouseUp( const GuiEvent &/*event*/ )
 {
    mouseUnlock();
    mMouseState = None;
+   Con::executef(this, 1, "onMouseUp");
 }
 
 
