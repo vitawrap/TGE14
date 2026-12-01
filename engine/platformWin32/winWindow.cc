@@ -388,8 +388,10 @@ static void processKeyMessage(UINT message, WPARAM wParam, LPARAM lParam)
    event.fValue     = make ? 1.0 : 0.0;
 
 #ifdef LOG_INPUT
-   char keyName[25];
-   GetKeyNameText( lParam, keyName, 24 );
+   UTF8 keyName[25];
+   TCHAR keyName16[25];
+   GetKeyNameText( lParam, keyName16, 24 );
+   convertUTF16toUTF8((const UTF16*)keyName16, keyName, 25);
    if ( event.action == SI_MAKE )
       Input::log( "EVENT (Win): %s key pressed (Repeat count: %d). MODS:%c%c%c\n", keyName, repeatCount,
             ( modKey & SI_SHIFT ? 'S' : '.' ),

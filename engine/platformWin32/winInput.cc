@@ -66,7 +66,7 @@ void Input::init()
    newTime = localtime( &aclock );
    asctime( newTime );
 
-   gInputLog = CreateFile( "input.log", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
+   gInputLog = CreateFile( TEXT("input.log"), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
    log( "Input log opened at %s\n", asctime( newTime ) );
 #endif
 
