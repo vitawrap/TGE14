@@ -32,10 +32,12 @@ class DInputManager : public InputManager
       static bool smKeyboardEnabled;
       static bool smMouseEnabled;
       static bool smJoystickEnabled;
+      static bool smGamepadEnabled;
 
       bool mKeyboardActive;
       bool mMouseActive;
       bool mJoystickActive;
+      bool mGamepadActive;
 
       void  enumerateDevices();
 
@@ -79,6 +81,13 @@ class DInputManager : public InputManager
       bool activateJoystick();
       void deactivateJoystick();
       bool isJoystickActive()       { return( mJoystickActive ); }
+
+      static bool enableGamepad();
+      static void disableGamepad();
+      static bool isGamepadEnabled();
+      bool activateGamepad();
+      void deactivateGamepad();
+      bool isGamepadActive()       { return( mGamepadActive ); }
 
       // Console interface:
       ConsoleValue getJoystickAxesString( U32 deviceID );

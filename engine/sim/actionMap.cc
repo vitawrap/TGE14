@@ -691,12 +691,12 @@ ConsoleValue ActionMap::getDeadZone( const char* device, const char* action )
 }
 
 //------------------------------------------------------------------------------
-ConsoleValue ActionMap::buildActionString( const InputEvent* event )
+ConsoleValue ActionMap::buildActionString( const InputEvent* event, bool useType )
 {
 	const char* modifierString = getModifierString( event->modifier );
 
 	char objectBuffer[64];
-	if ( !getKeyString( event->objInst, objectBuffer ) )
+	if ( !getKeyString( useType? event->objType : event->objInst, objectBuffer ) )
 		return( "" );
 
     ConsoleValue ret;
@@ -718,6 +718,9 @@ bool ActionMap::getDeviceTypeAndInstance(const char *pDeviceName, U32 &deviceTyp
    } else if (dStrnicmp(pDeviceName, "joystick", dStrlen("joystick")) == 0) {
       deviceType      = JoystickDeviceType;
       offset = dStrlen("joystick");
+   } else if (dStrnicmp(pDeviceName, "gamepad", dStrlen("gamepad")) == 0) {
+       deviceType      = GamepadDeviceType;
+       offset = dStrlen("gamepad");
    } else {
       return false;
    }
@@ -748,6 +751,10 @@ bool ActionMap::getDeviceName(const U32 deviceType, const U32 deviceInstance, ch
 
      case JoystickDeviceType:
       dSprintf(buffer, 16, "joystick%d", deviceInstance);
+      break;
+
+     case GamepadDeviceType:
+      dSprintf(buffer, 16, "gamepad%d", deviceInstance);
       break;
 
      default:

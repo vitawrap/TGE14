@@ -358,7 +358,8 @@ enum InputDeviceTypes
    UnknownDeviceType,
    MouseDeviceType,
    KeyboardDeviceType,
-   JoystickDeviceType
+   JoystickDeviceType,
+   GamepadDeviceType
 };
 
 /// Device Event Action Types

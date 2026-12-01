@@ -130,7 +130,7 @@ class ActionMap : public SimObject
 
    static bool        getKeyString(const U32 action, char* buffer);
    static bool        getDeviceName(const U32 deviceType, const U32 deviceInstance, char* buffer);
-   static ConsoleValue buildActionString( const InputEvent* event );
+   static ConsoleValue buildActionString( const InputEvent* event, bool useType = false );
 
    bool processAction(const InputEvent*);
 

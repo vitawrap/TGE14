@@ -21,6 +21,7 @@ bool           Input::smActive;
 bool           Input::smLastKeyboardActivated;
 bool           Input::smLastMouseActivated;
 bool           Input::smLastJoystickActivated;
+bool           Input::smLastGamepadActivated;
 
 #ifdef LOG_INPUT
 static HANDLE gInputLog;
@@ -74,6 +75,7 @@ void Input::init()
    smLastKeyboardActivated = true;
    smLastMouseActivated = true;
    smLastJoystickActivated = true;
+   smLastGamepadActivated = true;
 
    OSVERSIONINFO OSVersionInfo;
    dMemset( &OSVersionInfo, 0, sizeof( OSVERSIONINFO ) );
@@ -135,6 +137,13 @@ ConsoleFunction( isJoystickDetected, bool, 1, 1, "isJoystickDetected()" )
 {
    argc; argv;
    return( DInputDevice::joystickDetected() );
+}
+
+//------------------------------------------------------------------------------
+ConsoleFunction( isGamepadDetected, bool, 1, 1, "isGamepadDetected()" )
+{
+    argc; argv;
+    return( DInputDevice::gamepadDetected() );
 }
 
 //------------------------------------------------------------------------------
@@ -390,6 +399,9 @@ void Input::activate()
 
          if ( dInputManager->isJoystickEnabled() && smLastJoystickActivated )
             dInputManager->activateJoystick();
+
+         if ( dInputManager->isGamepadEnabled() && smLastGamepadActivated )
+             dInputManager->activateGamepad();
       }
    }
 }
@@ -409,10 +421,12 @@ void Input::deactivate()
          smLastKeyboardActivated = dInputManager->isKeyboardActive();
          smLastMouseActivated    = dInputManager->isMouseActive();
          smLastJoystickActivated = dInputManager->isJoystickActive();
+         smLastGamepadActivated  = dInputManager->isGamepadActive();
 
          dInputManager->deactivateKeyboard();
          dInputManager->deactivateMouse();
          dInputManager->deactivateJoystick();
+         dInputManager->deactivateGamepad();
       }
 
       smActive = false;

@@ -82,6 +82,7 @@ class Input
       static bool smLastKeyboardActivated;
       static bool smLastMouseActivated;
       static bool smLastJoystickActivated;
+      static bool smLastGamepadActivated;
 
    public:
       static void init();

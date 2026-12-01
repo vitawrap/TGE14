@@ -16,6 +16,7 @@
 bool DInputManager::smKeyboardEnabled = true;
 bool DInputManager::smMouseEnabled = false;
 bool DInputManager::smJoystickEnabled = false;
+bool DInputManager::smGamepadEnabled = false;
 
 // Type definitions:
 typedef HRESULT (WINAPI* FN_DirectInputCreate)(HINSTANCE hinst, DWORD dwVersion, REFIID riidltf, LPVOID *ppvOut, LPUNKNOWN punkOuter);
@@ -26,7 +27,7 @@ DInputManager::DInputManager()
    mEnabled          = false;
    mDInputLib        = NULL;
    mDInputInterface  = NULL;
-   mKeyboardActive   = mMouseActive = mJoystickActive = false;
+   mKeyboardActive   = mMouseActive = mJoystickActive = mGamepadActive = false;
 }
 
 //------------------------------------------------------------------------------
@@ -35,6 +36,7 @@ void DInputManager::init()
    Con::addVariable( "pref::Input::KeyboardEnabled",  TypeBool, &smKeyboardEnabled );
    Con::addVariable( "pref::Input::MouseEnabled",     TypeBool, &smMouseEnabled );
    Con::addVariable( "pref::Input::JoystickEnabled",  TypeBool, &smJoystickEnabled );
+   Con::addVariable( "pref::Input::GamepadEnabled",   TypeBool, &smGamepadEnabled );
 }
 
 //------------------------------------------------------------------------------
@@ -179,7 +181,7 @@ void DInputManager::process()
    DInputDevice* dptr;
    for ( iterator ptr = begin(); ptr != end(); ptr++ )
    {
-      dptr = dynamic_cast<DInputDevice*>( *ptr );
+       dptr = dynamic_cast<DInputDevice*>( *ptr );
       if ( dptr )
          dptr->process();
    }
@@ -471,6 +473,85 @@ ConsoleValue DInputManager::getJoystickAxesString( U32 deviceID )
 }
 
 //------------------------------------------------------------------------------
+bool DInputManager::enableGamepad()
+{
+    DInputManager* mgr = dynamic_cast<DInputManager*>( Input::getManager() );
+    if ( !mgr || !mgr->isEnabled() )
+        return( false );
+
+    if ( smGamepadEnabled && mgr->isGamepadActive() )
+        return( true );
+
+    smGamepadEnabled = true;
+    if ( Input::isActive() )
+        smGamepadEnabled = mgr->activateGamepad();
+
+    if ( smGamepadEnabled )
+    {
+        Con::printf( "DirectInput gamepad enabled." );
+#ifdef LOG_INPUT
+        Input::log( "gamepad enabled.\n" );
+#endif
+    }
+    else
+    {
+        Con::warnf( "DirectInput gamepad failed to enable!" );
+#ifdef LOG_INPUT
+        Input::log( "gamepad failed to enable!\n" );
+#endif
+    }
+
+    return( smGamepadEnabled );
+}
+
+//------------------------------------------------------------------------------
+void DInputManager::disableGamepad()
+{
+    DInputManager* mgr = dynamic_cast<DInputManager*>( Input::getManager() );
+    if ( !mgr || !mgr->isEnabled() || !smGamepadEnabled )
+        return;
+
+    mgr->deactivateGamepad();
+    smGamepadEnabled = false;
+    Con::printf( "DirectInput gamepad disabled." );
+#ifdef LOG_INPUT
+    Input::log( "gamepad disabled.\n" );
+#endif
+}
+
+//------------------------------------------------------------------------------
+bool DInputManager::isGamepadEnabled()
+{
+    return( smGamepadEnabled );
+}
+
+//------------------------------------------------------------------------------
+bool DInputManager::activateGamepad()
+{
+    if ( !mEnabled || !Input::isActive() || !smGamepadEnabled )
+        return( false );
+
+    mGamepadActive = acquire( GamepadDeviceType, SI_ANY );
+#ifdef LOG_INPUT
+    Input::log( mGamepadActive ? "Gamepad activated.\n" : "Gamepad failed to activate!\n" );
+#endif
+    return( mGamepadActive );
+}
+
+//------------------------------------------------------------------------------
+void DInputManager::deactivateGamepad()
+{
+    if ( mEnabled && mGamepadActive )
+    {
+        unacquire( GamepadDeviceType, SI_ANY );
+        mGamepadActive = false;
+#ifdef LOG_INPUT
+        Input::log( "Gamepad deactivated.\n" );
+#endif
+    }
+}
+
+//------------------------------------------------------------------------------
 ConsoleFunction( activateKeyboard, bool, 1, 1, "activateKeyboard()" )
 {
    argc; argv;
@@ -519,6 +600,20 @@ ConsoleFunction( disableJoystick, void, 1, 1, "disableJoystick()" )
 }
 
 //------------------------------------------------------------------------------
+ConsoleFunction( enableGamepad, bool, 1, 1, "enableGamepad()" )
+{
+    argc; argv;
+    return( DInputManager::enableGamepad() );
+}
+
+//------------------------------------------------------------------------------
+ConsoleFunction( disableGamepad, void, 1, 1, "disableGamepad()" )
+{
+    argc; argv;
+    DInputManager::disableGamepad();
+}
+
+//------------------------------------------------------------------------------
 ConsoleFunction( echoInputState, void, 1, 1, "echoInputState()" )
 {
    argc; argv;
@@ -535,6 +630,9 @@ ConsoleFunction( echoInputState, void, 1, 1, "echoInputState()" )
       Con::printf( "- Joystick is %sabled and %sactive.",
             mgr->isJoystickEnabled() ? "en" : "dis",
             mgr->isJoystickActive() ? "" : "in" );
+      Con::printf( "- Gamepad is %sabled and %sactive.",
+            mgr->isGamepadEnabled() ? "en" : "dis",
+            mgr->isGamepadActive() ? "" : "in" );
    }
    else
       Con::printf( "DirectInput is not enabled." );

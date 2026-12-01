@@ -87,6 +87,20 @@ bool GuiInputCtrl::onInputEvent( const InputEvent &event )
          return( true );
       }
    }
+   // Exclusive axis (Joystick or Gamepad, objType doesn't matter in this case)
+   else if ( event.action == SI_MOVE && event.deviceType != MouseDeviceType )
+   {
+      if ( mAbs(event.fValue) > 0.6f ) {
+          char deviceString[32];
+          if ( !ActionMap::getDeviceName( event.deviceType, event.deviceInst, deviceString ) )
+              return( false );
+
+          ConsoleValue actionString = ActionMap::buildActionString( &event, true );
+
+          Con::executef( this, 4, "onInputEvent", deviceString, actionString, event.fValue );
+          return( true );
+      }
+   }
 
    return( false );
 }

@@ -18,6 +18,7 @@ LPDIRECTINPUT8 DInputDevice::smDInputInterface;
 U8    DInputDevice::smKeyboardCount;
 U8    DInputDevice::smMouseCount;
 U8    DInputDevice::smJoystickCount;
+U8    DInputDevice::smGamepadCount;
 U8    DInputDevice::smUnknownCount;
 U8    DInputDevice::smModifierKeys;
 bool  DInputDevice::smKeyStates[256];
@@ -57,8 +58,13 @@ DInputDevice::DInputDevice( const DIDEVICEINSTANCE* dii )
          dSprintf( mName, 29, "mouse%d", mDeviceID );
          break;
 
-      case DI8DEVTYPE_JOYSTICK:
       case DI8DEVTYPE_GAMEPAD:
+         mDeviceType = GamepadDeviceType;
+         mDeviceID   = smGamepadCount++;
+         dSprintf( mName, 29, "gamepad%d", mDeviceID );
+         break;
+
+      case DI8DEVTYPE_JOYSTICK:
          mDeviceType = JoystickDeviceType;
          mDeviceID   = smJoystickCount++;
          dSprintf( mName, 29, "joystick%d", mDeviceID );
@@ -92,6 +98,7 @@ void DInputDevice::init()
    smKeyboardCount      = 0;
    smMouseCount         = 0;
    smJoystickCount      = 0;
+   smGamepadCount       = 0;
    smUnknownCount       = 0;
    smModifierKeys       = 0;
 }
@@ -262,7 +269,7 @@ bool DInputDevice::acquire()
       // Set the cooperative level:
       // (do this here so that we have a valid app window)
       DWORD coopLevel = DISCL_BACKGROUND;
-      if ( mDeviceType == JoystickDeviceType
+      if ( mDeviceType == JoystickDeviceType || mDeviceType == GamepadDeviceType
 // #ifndef DEBUG
 //         || mDeviceType == MouseDeviceType
 // #endif
@@ -673,7 +680,7 @@ bool DInputDevice::processImmediate()
    if ( !mDevice )
       return false;
 
-   mDevice->Poll();
+   HRESULT pollResult = mDevice->Poll();
 
    U8* buffer = ( mPrevObjBuffer == mObjBuffer1 ) ? mObjBuffer2 : mObjBuffer1;
    HRESULT result = mDevice->GetDeviceState( mObjBufferSize, buffer );
@@ -714,7 +721,7 @@ bool DInputDevice::processImmediate()
 
    // Loop through all of the objects and produce events where
    // the states have changed:
-   S32 newData, oldData;
+   S32 newData, oldData = 0;
    for ( DWORD i = 0; i < mObjCount; i++ )
    {
       if ( mObjFormat[i].dwType & DIDFT_BUTTON )
@@ -1645,5 +1652,9 @@ bool DInputDevice::joystickDetected()
    return( smJoystickCount > 0  );
 }
 
-
+//------------------------------------------------------------------------------
+bool DInputDevice::gamepadDetected()
+{
+    return( smGamepadCount > 0  );
+}
 
