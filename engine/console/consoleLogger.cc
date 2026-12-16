@@ -17,6 +17,7 @@ ConsoleLogger::ConsoleLogger()
    mFilename = NULL;
    mLogging = false;
    mAppend = false;
+   mLevel = ConsoleLogEntry::Normal;
 }
 
 //-----------------------------------------------------------------------------
